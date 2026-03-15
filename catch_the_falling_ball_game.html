@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Catch the Falling Ball</title>
+
+<style>
+body{
+    text-align:center;
+    font-family:Arial;
+    background:linear-gradient(135deg,#ff9a9e,#fad0c4);
+}
+
+canvas{
+    background:white;
+    border:2px solid black;
+    display:block;
+    margin:20px auto;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎮 Catch the Falling Ball</h1>
+<p>Use ← → arrow keys</p>
+<h2>Score: <span id="score">0</span></h2>
+
+<canvas id="gameCanvas" width="400" height="500"></canvas>
+
+<script>
+
+const canvas = document.getElementById("gameCanvas")
+const ctx = canvas.getContext("2d")
+const scoreDisplay = document.getElementById("score")
+
+let basket = {
+    x:170,
+    y:460,
+    width:80,
+    height:15,
+    speed:6
+}
+
+let balls = []
+let score = 0
+
+document.addEventListener("keydown",function(e){
+
+    if(e.key === "ArrowLeft"){
+        basket.x -= basket.speed
+    }
+
+    if(e.key === "ArrowRight"){
+        basket.x += basket.speed
+    }
+
+})
+
+function createBall(){
+
+    balls.push({
+        x:Math.random()*380,
+        y:0,
+        radius:8,
+        speed:3
+    })
+
+}
+
+setInterval(createBall,1500)
+
+function update(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height)
+
+    ctx.fillStyle="black"
+    ctx.fillRect(basket.x,basket.y,basket.width,basket.height)
+
+    balls.forEach((ball,index)=>{
+
+        ball.y += ball.speed
+
+        ctx.beginPath()
+        ctx.arc(ball.x,ball.y,ball.radius,0,Math.PI*2)
+        ctx.fillStyle="red"
+        ctx.fill()
+
+        if(
+            ball.y + ball.radius > basket.y &&
+            ball.x > basket.x &&
+            ball.x < basket.x + basket.width
+        ){
+            balls.splice(index,1)
+            score++
+            scoreDisplay.innerText = score
+        }
+
+        if(ball.y > canvas.height){
+            balls.splice(index,1)
+        }
+
+    })
+
+    requestAnimationFrame(update)
+
+}
+
+update()
+
+</script>
+
+</body>
+</html>
